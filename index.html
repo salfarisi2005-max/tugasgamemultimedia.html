@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petualangan Nusantara - Game Edukasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .screen {
+        display: none;
+      }
+      .active {
+        display: block;
+      }
+      body {
+        background-color: #fdfbf7;
+        font-family: sans-serif;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div
+      id="game-container"
+      class="w-full max-w-2xl bg-white border-4 border-yellow-800 rounded-2xl shadow-xl overflow-hidden p-8 text-center"
+    >
+      <!-- Screen 1: Home -->
+      <div id="screen-home" class="screen active">
+        <h1 class="text-4xl font-bold text-yellow-900 mb-6">
+          Petualangan Nusantara
+        </h1>
+        <p class="mb-8 text-gray-700">Belajar Seru, Jelajahi Indonesia!</p>
+        <button
+          onclick="startGame()"
+          class="bg-green-600 text-white px-8 py-3 rounded-full text-xl hover:bg-green-700 transition font-bold shadow-lg"
+        >
+          MULAI PETUALANGAN
+        </button>
+      </div>
+
+      <!-- Screen 2: Quiz -->
+      <div id="screen-quiz" class="screen">
+        <div class="flex justify-between mb-4 font-bold text-yellow-900">
+          <span id="question-number">Soal 1/10</span>
+          <span id="score-display">Poin: 0</span>
+        </div>
+        <div id="image-container" class="mb-6">
+          <img
+            id="question-image"
+            src=""
+            alt="Budaya Indonesia"
+            class="w-full h-48 object-cover rounded-xl border-2 border-yellow-200"
+          />
+        </div>
+        <h2 id="question-text" class="text-xl font-semibold mb-6 text-gray-800">
+          Pertanyaan...
+        </h2>
+        <div id="options-container" class="space-y-3">
+          <!-- Options injected by JS -->
+        </div>
+      </div>
+
+      <!-- Screen 3: Result -->
+      <div id="screen-result" class="screen">
+        <h2 class="text-3xl font-bold text-yellow-900 mb-4">Selesai!</h2>
+        <p id="final-score" class="text-xl mb-8"></p>
+        <button
+          onclick="location.reload()"
+          class="bg-yellow-700 text-white px-8 py-3 rounded-full hover:bg-yellow-800 transition"
+        >
+          MAIN LAGI
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          q: "Rumah adat Minangkabau bernama?",
+          img: "gambar/rumah_minangkabau.png",
+          options: ["Joglo", "Rumah Gadang", "Tongkonan", "Honai"],
+          correct: 1,
+        },
+        {
+          q: "Tari daerah yang berasal dari Aceh adalah?",
+          img: "gambar/tari_saman.png",
+          options: ["Tari Saman", "Tari Kecak", "Tari Pendet", "Tari Piring"],
+          correct: 0,
+        },
+        {
+          q: "Makanan khas dari Sumatera Selatan adalah?",
+          img: "gambar/pempek.png",
+          options: ["Rendang", "Papeda", "Pempek", "Gudeg"],
+          correct: 2,
+        },
+        {
+          q: "Rumah adat dari Papua adalah?",
+          img: "gambar/rumah_honai.png",
+          options: ["Rumah Gadang", "Honai", "Joglo", "Panggung"],
+          correct: 1,
+        },
+        {
+          q: "Senjata tradisional dari Jawa Barat adalah?",
+          img: "gambar/kujang.png",
+          options: ["Keris", "Kujang", "Rencong", "Mandau"],
+          correct: 1,
+        },
+        {
+          q: "Ibukota dari provinsi Jawa Barat adalah?",
+          img: "gambar/kota_bandung.png",
+          options: ["Jakarta", "Bandung", "Semarang", "Surabaya"],
+          correct: 1,
+        },
+        {
+          q: "Makanan khas dari Sumatera Barat yang mendunia adalah?",
+          img: "gambar/rendang.png",
+          options: ["Sate Padang", "Rendang", "Dendeng Balado", "Soto Padang"],
+          correct: 1,
+        },
+        {
+          q: "Tari Kecak berasal dari provinsi?",
+          img: "gambar/bali.png",
+          options: ["Jawa Tengah", "Bali", "Nusa Tenggara", "Sulawesi"],
+          correct: 1,
+        },
+        {
+          q: "Alat musik tradisional dari Jawa Barat adalah?",
+          img: "gambar/angklung.png",
+          options: ["Gamelan", "Angklung", "Sasando", "Kolintang"],
+          correct: 1,
+        },
+        {
+          q: "Pulau yang dikenal dengan sebutan Pulau Dewata adalah?",
+          img: "gambar/pulau_dewata",
+          options: ["Lombok", "Flores", "Bali", "Madura"],
+          correct: 2,
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+
+      function startGame() {
+        document.getElementById("screen-home").classList.remove("active");
+        document.getElementById("screen-quiz").classList.add("active");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = questions[currentQuestion];
+        document.getElementById("question-number").innerText =
+          `Soal ${currentQuestion + 1}/10`;
+        document.getElementById("question-text").innerText = q.q;
+        document.getElementById("question-image").src = q.img;
+
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className =
+            "w-full bg-yellow-50 hover:bg-yellow-100 p-3 border-2 border-yellow-200 rounded-lg text-left transition";
+          btn.innerText = opt;
+          btn.onclick = () => selectAnswer(idx);
+          container.appendChild(btn);
+        });
+      }
+
+      function selectAnswer(idx) {
+        if (idx === questions[currentQuestion].correct) score += 10;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        document.getElementById("screen-quiz").classList.remove("active");
+        document.getElementById("screen-result").classList.add("active");
+        document.getElementById("final-score").innerText =
+          `Skor Akhir Anda: ${score}/100`;
+      }
+    </script>
+  </body>
+</html>
